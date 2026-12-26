@@ -1,0 +1,4 @@
+build/
+render/*.blend
+__pycache__/
+*.pyc

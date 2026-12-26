@@ -1,0 +1,8 @@
+* text=auto
+*.sh text eol=lf
+cmake/zig/* text eol=lf
+docs/*.txt text eol=crlf
+src/UiAssets.hpp linguist-generated
+src/UiLayout.hpp linguist-generated
+*.png binary
+*.ttf binary

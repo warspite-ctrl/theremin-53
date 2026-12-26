@@ -1,0 +1,224 @@
+﻿Theremin 53  -  Version 1.0.0
+Theremin als Software-Instrument für Windows (VST3) und Mac (VST3, AU)
+==================================================
+(English manual: README.txt)
+
+Theremin 53 ist ein einstimmiges Instrument für die DAW. Gespielt wird es mit MIDI-Noten,
+mit gezeichneten Automationskurven oder mit der Maus auf der Spielfläche.
+
+
+INSTALLATION (WINDOWS)
+----------------------
+Download: https://github.com/warspite-ctrl/theremin-53/releases/latest/download/Theremin53-win64.zip
+
+1. Die ZIP-Datei entpacken (Rechtsklick > "Alle extrahieren").
+
+2. Den Ordner "Theremin53.vst3" komplett kopieren nach
+
+       C:\Program Files\Common Files\VST3\
+
+   Windows fragt dabei nach Administratorrechten.
+
+3. Die DAW neu starten. Falls das Plugin nicht erscheint, nach neuen Plugins suchen lassen.
+   In REAPER: Optionen > Einstellungen > Plug-ins > VST > "Re-scan".
+
+4. In der Liste steht es bei den Instrumenten: "Theremin 53", Hersteller "Vintage63".
+
+Aktualisieren: Die DAW vorher schließen und den alten Ordner durch den neuen ersetzen.
+Eigene Klänge bleiben dabei erhalten.
+
+
+INSTALLATION (MAC)
+------------------
+Läuft ab macOS 10.15 auf Apple-Silicon- und Intel-Macs.
+Download: https://github.com/warspite-ctrl/theremin-53/releases/latest/download/Theremin53-mac.zip
+
+1. Die ZIP-Datei per Doppelklick entpacken.
+
+2. Im Finder "Gehe zu" > "Gehe zum Ordner..." wählen und eingeben:
+
+       ~/Library/Audio/Plug-Ins/
+
+   - "Theremin53.vst3"       in den Ordner  VST3        kopieren
+   - "Theremin53.component"  in den Ordner  Components  kopieren (Logic, GarageBand)
+
+3. Das Plugin ist kostenlos und nicht bei Apple registriert ("notarisiert"). macOS
+   blockiert es deshalb zunächst. Einmal im Programm "Terminal" eingeben und Enter drücken:
+
+       xattr -dr com.apple.quarantine ~/Library/Audio/Plug-Ins/VST3/Theremin53.vst3 ~/Library/Audio/Plug-Ins/Components/Theremin53.component
+
+   Wer nur eine der beiden Dateien kopiert hat, bekommt für die andere eine Fehlermeldung.
+   Die kann man ignorieren.
+
+4. Die DAW neu starten. Logic prüft neue Audio Units beim Start automatisch.
+
+Hinweis: Die Mac-Version wird automatisch gebaut und geprüft (auval, pluginval). Von Hand
+auf einem Mac wurde sie bisher nicht ausprobiert. Rückmeldungen sind willkommen:
+https://github.com/warspite-ctrl/theremin-53/issues
+
+
+SPIELEN
+-------
+Mit MIDI-Noten
+    Das Plugin als Instrument auf eine MIDI-Spur legen und spielen. Es klingt immer nur ein Ton.
+    Überlappen sich zwei Noten, gleitet der Ton von der einen zur anderen. Wie lange das
+    dauert, stellt "Glide" ein.
+    Pitch-Bend: 2 Halbtöne nach oben und unten
+    Modulationsrad (CC 1): mehr Vibrato
+    Expression (CC 11) oder Blaswandler (CC 2): Lautstärke
+
+Mit Automation
+    Die Parameter "Pitch" und "Volume" sind die beiden Hände des Theremin-Spielers.
+    In der DAW für beide eine Automationsspur einblenden und Kurven zeichnen:
+    Pitch ist die Tonhöhe (unten = tiefster Ton, oben = höchster Ton der Spielfläche),
+    Volume die Lautstärke. Steht Volume auf 0, ist das Theremin still.
+
+Mit der Maus
+    Auf der hellen Spielfläche drücken und ziehen: links/rechts ist die Tonhöhe, hoch/runter
+    die Lautstärke. Loslassen beendet den Ton. Wer beim Loslassen Umschalt gedrückt hält,
+    lässt den Ton stehen. Die Bewegungen lassen sich in der DAW als Automation aufnehmen.
+
+MIDI und Hand zusammen
+    Der Kippschalter "MIDI volume" oben: Hebel unten = der Tastenanschlag bestimmt die
+    Lautstärke. Hebel oben = die Volume-Kurve bestimmt sie. So lassen sich Töne sauber per
+    MIDI spielen und trotzdem wie von Hand an- und abschwellen.
+
+
+DIE REGLER
+----------
+Ziehen nach oben/unten dreht einen Regler, Umschalt + Ziehen dreht fein, das Mausrad geht auch.
+Doppelklick setzt auf den Grundwert zurück. Bleibt die Maus auf einem Regler stehen, erscheint
+eine kurze Erklärung, je nach Sprache des Systems auf Deutsch oder Englisch.
+Das Fenster lässt sich an der Ecke größer und kleiner ziehen.
+
+HAND
+    Low note   Tiefster Ton am linken Rand der Spielfläche
+    Range      Wie viele Oktaven die Spielfläche umfasst (1 bis 6)
+    Glide      Wie lange der Ton von einer Note zur nächsten gleitet
+    Snap       Zieht schiefe Töne zur nächsten Note der Tonleiter. Ganz links: frei wie beim Original
+    Die beiden Felder daneben: Grundton und Tonleiter für Snap. "Misirlou" ist die
+    orientalisch klingende Tonleiter (doppelt harmonisch) des Surf-Klassikers.
+
+VIBRATO
+    Rate       Tempo des Vibratos
+    Depth      Stärke des Vibratos
+
+ENVELOPE
+    Attack     Wie schnell der Ton anschwillt
+    Release    Wie lange der Ton ausklingt
+
+FILTER (mit Schalter)
+    Cutoff     Dreht die Höhen ab, der Klang wird dumpfer
+    Peak       Betont die Frequenz, bei der das Filter einsetzt
+
+OUT
+    Output     Gesamtlautstärke
+
+TONE
+    Wave       Wellenform: von rein über Röhre und Säge bis zum schmalen Puls
+    Voice      Singender Klangkörper, öffnet sich bei lautem Spiel
+    Sub        Zusätzlicher Ton eine Oktave tiefer
+    Drive      Röhrenverzerrung, von warm bis brutal
+
+LABORATORY (für Experimente)
+    Noise      Rauschen, Netzbrummen und Knistern
+    Drift      Der Ton wandert und rutscht wie bei einem alten Gerät
+    Beat       Zweiter Sender, der gegenläufig mitpfeift
+    Drone      Tiefer Dauerton unter dem Spiel, auf dem eingestellten Grundton
+
+DELAY (mit Schalter)
+    Time       Abstand der Echos. Mit dem Schalter "Sync" im Takt des Songs
+    Repeats    Wie oft sich das Echo wiederholt
+    Mix        Anteil des Echos
+
+REVERB (mit Schalter)
+    Size       Länge des Halls
+    Tone       Dunkler oder heller Hall
+    Mix        Anteil des Halls
+
+Alle Regler und Schalter lassen sich in der DAW automatisieren.
+
+
+PRESETS
+-------
+Auf den Namen oben klicken öffnet die Liste, die Pfeile daneben blättern weiter. Ein Preset
+ändert den Klang, aber nie Pitch und Volume, eine laufende Automation bleibt also heil.
+
+Klassisch
+    Concert Hall 1930   Ausgewogener, singender Theremin-Ton im Saal
+    Musical Saw         Fast reiner Ton, klingt lange nach
+    Radio Play          Schmal und rauschig wie aus dem Röhrenradio
+    Surf Lead           Für Surf-Rock: klar, wendig, mit nassem Federhall-Charakter
+Sci-Fi
+    Flying Saucer       Hoch und wabernd, der typische Ufo-Ton
+    Martian Lead        Hell und durchsetzungsfähig, für Melodien
+    Ray Gun             Rasend schnelles Vibrato, für Schüsse und Sirenen
+    Space Station       Metallisches Funksignal mit weiten Echos
+Vocal
+    Warm Soprano        Weiche Frauenstimme auf Ah, öffnet sich bei lautem Spiel
+    Baritone Hum        Tiefe, gesummte Männerstimme
+Ambient
+    Cathedral Pad       Breite Fläche, schwillt langsam an
+    Glass Bowl          Klar und glockig, mit langem Schimmer
+    Arctic Wind         Luftig und kalt, mehr Wind als Ton
+Horror und Krimi
+    Haunted Manor       Zitternder Geisterton im langen Flur
+    Noir Detective      Rauchig und tief, nachts am Tatort
+    Knife Edge          Schrill, schief und nervös, für den Schockmoment
+    Spooky Surf         Surf-Rock um Mitternacht: jammernd, mit Slapback
+Düster
+    Doom Siren          Schwer und verzerrt, mit Ton darunter
+    Chainsaw            Volle Verzerrung, für Riffs
+    Swamp Creature      Tief, gurgelnd und träge
+    Crypt Choir         Dunkler Männerchor im Gewölbe
+Experiment
+    Shortwave           Pfeifen und Rauschen zwischen zwei Sendern
+    Broken Lab          Defektes Gerät, unberechenbar
+    Substation          Brummender Trafo, sehr langsam
+    Deep Sea            Tiefe, treibende Fläche
+
+EIGENE KLÄNGE SPEICHERN
+-----------------------
+"Save" anklicken, Namen eintippen, Enter. Der Klang steht danach in der Liste unter "Eigene".
+Bei mehr als vier eigenen Klängen in der Liste mit dem Mausrad blättern. Speichern unter einem
+schon vorhandenen Namen überschreibt den alten Klang.
+
+Hinweis für REAPER: Kommen die Tasten nicht im Plugin an, im FX-Fenster oben rechts unter "+"
+die Option "Send all keyboard input to plug-in" einschalten.
+
+Jeder eigene Klang ist eine kleine Textdatei. Zum Sichern oder Weitergeben kopieren, zum
+Löschen die Datei löschen:
+    Windows: %APPDATA%\Vintage63\Theremin 53\Sounds\
+             (im Explorer in die Adresszeile eingeben)
+    Mac:     ~/Library/Application Support/Vintage63/Theremin 53/Sounds/
+             (im Finder mit "Gehe zu" > "Gehe zum Ordner..." öffnen)
+
+Die DAW speichert alle Einstellungen außerdem mit dem Projekt.
+
+
+TIPPS FÜR SURF-ROCK
+-------------------
+- "Surf Lead" für Melodien, "Spooky Surf" für die unheimlichen Stücke.
+- Snap etwas aufdrehen, Grundton des Songs und die Tonleiter "Misirlou" wählen: So bleiben
+  auch frei gezeichnete Kurven in der Tonart.
+- Hat die Gitarre schon viel Federhall, beim Theremin "Mix" unter Reverb zurücknehmen.
+
+
+SYSTEMVORAUSSETZUNGEN
+---------------------
+Windows: 64 Bit, Windows 10 oder 11, und ein Programm, das VST3-Instrumente lädt.
+Mac: macOS 10.15 oder neuer, und ein Programm, das VST3 oder Audio Units lädt.
+Ausprobiert wurde das Plugin unter Windows in REAPER 7.
+
+
+LIZENZ UND HINWEISE
+-------------------
+Copyright (C) 2026 Vintage63 and contributors
+
+Theremin 53 ist freie, kostenlose Software unter der GNU General Public License, Version 3 oder
+neuer (GPL-3.0-or-later). Jeder darf es benutzen, auch für kommerzielle Musik, weitergeben und
+verändern. Wer eine veränderte Version weitergibt, muss auch deren Quellcode unter derselben
+Lizenz offenlegen. Es gibt keine Gewährleistung. Der volle Text steht in LICENSE.txt.
+
+Quellcode: https://github.com/warspite-ctrl/theremin-53
+Fremde Bestandteile und ihre Lizenzen: THIRD-PARTY-LICENSES.txt

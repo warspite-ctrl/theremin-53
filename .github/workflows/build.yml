@@ -1,0 +1,133 @@
+# Builds and tests the Windows and the Mac version from the same source. When src/DistrhoPluginInfo.h on the main
+# branch carries a new version number, both ZIP files are published as a new release. Their names never change, so the
+# download links in the README always lead to the newest version.
+name: Build
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  windows:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: recursive
+      - name: Version number is the same everywhere
+        run: |
+          V=$(tools/version.sh)
+          grep -q "Version $V" docs/LIESMICH.txt
+          grep -q "Version $V" docs/README.txt
+          grep -q "^## $V" CHANGELOG.md
+      - name: Check the sound engine
+        run: |
+          g++ -std=c++17 -O3 -ffast-math -fno-finite-math-only -Isrc tools/check.cpp -o /tmp/check
+          /tmp/check
+      - name: Build
+        run: |
+          sudo apt-get install -y ninja-build
+          python3 -m pip install --break-system-packages ziglang==0.17.1
+          export ZIG_WRAP="$PWD/cmake/zig"
+          cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_TOOLCHAIN_FILE=cmake/windows-zig.cmake
+          ninja -C build Theremin53-vst3
+      - name: Package
+        run: |
+          D="dist/Theremin 53"; mkdir -p "$D"
+          cp -R build/bin/Theremin53.vst3 "$D/"
+          cp docs/LIESMICH.txt docs/README.txt docs/THIRD-PARTY-LICENSES.txt docs/screenshot.png "$D/"
+          cp LICENSE "$D/LICENSE.txt"
+          cd dist && zip -qr Theremin53-win64.zip "Theremin 53" && unzip -l Theremin53-win64.zip
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Theremin53-win64
+          path: dist/Theremin53-win64.zip
+          if-no-files-found: error
+
+  windows-test:
+    needs: windows
+    runs-on: windows-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: Theremin53-win64
+      - name: pluginval (VST3)
+        shell: pwsh
+        run: |
+          Expand-Archive Theremin53-win64.zip -DestinationPath plugin
+          Invoke-WebRequest https://github.com/Tracktion/pluginval/releases/latest/download/pluginval_Windows.zip -OutFile pluginval.zip
+          Expand-Archive pluginval.zip -DestinationPath .
+          $p = Start-Process .\pluginval.exe -ArgumentList '--strictness-level','5','--skip-gui-tests','--validate-in-process','--output-dir','logs','--validate','"plugin\Theremin 53\Theremin53.vst3"' -Wait -PassThru -NoNewWindow
+          Get-ChildItem logs -ErrorAction SilentlyContinue | Get-Content
+          if ($p.ExitCode -ne 0) { exit 1 }
+
+  mac:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: recursive
+      - name: Build (Apple Silicon and Intel)
+        run: |
+          cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -DCMAKE_OSX_ARCHITECTURES="arm64;x86_64" -DCMAKE_OSX_DEPLOYMENT_TARGET=10.15
+          cmake --build build -j 4
+      - name: Check the sound engine
+        run: ./build/t53-check
+      - name: Architectures and ad-hoc signature
+        run: |
+          for f in vst3 component; do
+            lipo -info build/bin/Theremin53.$f/Contents/MacOS/Theremin53
+            codesign --force --deep --sign - build/bin/Theremin53.$f
+            codesign --verify --verbose build/bin/Theremin53.$f
+          done
+      - name: auval (Audio Unit)
+        run: |
+          mkdir -p ~/Library/Audio/Plug-Ins/Components
+          cp -R build/bin/Theremin53.component ~/Library/Audio/Plug-Ins/Components/
+          killall -9 AudioComponentRegistrar || true
+          sleep 3
+          auval -strict -v aumu Tm53 Vt63
+      - name: pluginval (VST3 and Audio Unit)
+        run: |
+          curl -sSfL -o pluginval.zip https://github.com/Tracktion/pluginval/releases/latest/download/pluginval_macOS.zip
+          unzip -q pluginval.zip
+          for f in build/bin/Theremin53.vst3 ~/Library/Audio/Plug-Ins/Components/Theremin53.component; do
+            pluginval.app/Contents/MacOS/pluginval --strictness-level 5 --skip-gui-tests --validate-in-process --validate "$f"
+          done
+      - name: Package
+        run: |
+          D="dist/Theremin 53"; mkdir -p "$D"
+          cp -R build/bin/Theremin53.vst3 build/bin/Theremin53.component "$D/"
+          cp docs/LIESMICH.txt docs/README.txt docs/THIRD-PARTY-LICENSES.txt docs/screenshot.png "$D/"
+          cp LICENSE "$D/LICENSE.txt"
+          cd dist && ditto -c -k --sequesterRsrc --keepParent "Theremin 53" Theremin53-mac.zip
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Theremin53-mac
+          path: dist/Theremin53-mac.zip
+          if-no-files-found: error
+
+  release:
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    needs: [windows, windows-test, mac]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          merge-multiple: true
+      - name: Publish if the version number is new
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          V=$(tools/version.sh)
+          if gh release view "v$V" > /dev/null 2>&1; then echo "Version $V is already published."; exit 0; fi
+          awk '/^## /{n++} n==1' CHANGELOG.md | tail -n +2 > notes.md
+          gh release create "v$V" Theremin53-win64.zip Theremin53-mac.zip --target "$GITHUB_SHA" --title "Theremin 53 $V" --notes-file notes.md --latest
