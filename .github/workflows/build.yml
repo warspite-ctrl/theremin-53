@@ -66,8 +66,8 @@ jobs:
           Get-ChildItem logs -ErrorAction SilentlyContinue | Get-Content
           if ($p.ExitCode -ne 0) { exit 1 }
 
-  mac:
-    runs-on: macos-latest
+  mac: # builds for both kinds of Mac; mac-test runs the result on both
+    runs-on: macos-15-intel
     steps:
       - uses: actions/checkout@v4
         with:
@@ -85,20 +85,6 @@ jobs:
             codesign --force --deep --sign - build/bin/Theremin53.$f
             codesign --verify --verbose build/bin/Theremin53.$f
           done
-      - name: auval (Audio Unit)
-        run: |
-          mkdir -p ~/Library/Audio/Plug-Ins/Components
-          cp -R build/bin/Theremin53.component ~/Library/Audio/Plug-Ins/Components/
-          killall -9 AudioComponentRegistrar || true
-          sleep 3
-          auval -strict -v aumu Tm53 Vt63
-      - name: pluginval (VST3 and Audio Unit)
-        run: |
-          curl -sSfL -o pluginval.zip https://github.com/Tracktion/pluginval/releases/latest/download/pluginval_macOS.zip
-          unzip -q pluginval.zip
-          for f in build/bin/Theremin53.vst3 ~/Library/Audio/Plug-Ins/Components/Theremin53.component; do
-            pluginval.app/Contents/MacOS/pluginval --strictness-level 5 --skip-gui-tests --validate-in-process --validate "$f"
-          done
       - name: Package
         run: |
           D="dist/Theremin 53"; mkdir -p "$D"
@@ -112,9 +98,42 @@ jobs:
           path: dist/Theremin53-mac.zip
           if-no-files-found: error
 
+  mac-test:
+    needs: mac
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { name: Intel, os: macos-15-intel }
+          - { name: Apple Silicon, os: macos-latest }
+    name: mac-test (${{ matrix.name }})
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: Theremin53-mac
+      - name: Unpack
+        run: |
+          uname -m
+          ditto -x -k Theremin53-mac.zip plugin
+          codesign --verify --verbose "plugin/Theremin 53/Theremin53.vst3" "plugin/Theremin 53/Theremin53.component"
+      - name: auval (Audio Unit)
+        run: |
+          mkdir -p ~/Library/Audio/Plug-Ins/Components
+          cp -R "plugin/Theremin 53/Theremin53.component" ~/Library/Audio/Plug-Ins/Components/
+          killall -9 AudioComponentRegistrar || true
+          sleep 3
+          auval -strict -v aumu Tm53 Vt63
+      - name: pluginval (VST3 and Audio Unit)
+        run: |
+          curl -sSfL -o pluginval.zip https://github.com/Tracktion/pluginval/releases/latest/download/pluginval_macOS.zip
+          unzip -q pluginval.zip
+          for f in "plugin/Theremin 53/Theremin53.vst3" ~/Library/Audio/Plug-Ins/Components/Theremin53.component; do
+            pluginval.app/Contents/MacOS/pluginval --strictness-level 5 --skip-gui-tests --validate-in-process --validate "$f"
+          done
   release:
     if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
-    needs: [windows, windows-test, mac]
+    needs: [windows, windows-test, mac, mac-test]
     runs-on: ubuntu-latest
     permissions:
       contents: write
