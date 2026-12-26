@@ -1,4 +1,4 @@
-﻿Theremin 53  -  Version 1.0.1
+﻿Theremin 53  -  Version 1.0.2
 Theremin als Software-Instrument für Windows (VST3) und Mac (VST3, AU)
 ==================================================
 (English manual: README.txt)
@@ -59,6 +59,11 @@ https://github.com/warspite-ctrl/theremin-53/issues
 
 SPIELEN
 -------
+Platz im Kanal
+    Theremin 53 ist ein Instrument und gehört in der DAW ganz nach oben in den Kanal, vor EQ,
+    Kompressor, Gate und andere Effekte. Der Ton entsteht erst im Plugin: Was darüber sitzt,
+    kann ihn nicht bearbeiten.
+
 Mit MIDI-Noten
     Das Plugin als Instrument auf eine MIDI-Spur legen und spielen. Es klingt immer nur ein Ton.
     Überlappen sich zwei Noten, gleitet der Ton von der einen zur anderen. Wie lange das

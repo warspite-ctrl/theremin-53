@@ -1,5 +1,22 @@
 # Changes / Änderungen
 
+## 1.0.2
+
+- Safer: a broken value inside the plugin can no longer make it read the wrong memory, get loud or stay silent; it recovers at once. The sound of the presets is unchanged.
+- Audio Unit: fixes for hosts that render in place, such as Ardour and Harrison Mixbus.
+- Manual: put the theremin at the very top of the channel, before EQ and other effects.
+
+---
+
+- Sicherer: Ein kaputter Wert im Inneren kann das Plugin nicht mehr dazu bringen, falschen Speicher zu lesen, laut zu werden oder stumm zu bleiben. Es fängt sich sofort. Der Klang der Presets ist unverändert.
+- Audio Unit: Korrekturen für Programme wie Ardour und Harrison Mixbus.
+- Anleitung: Das Theremin gehört im Kanal ganz nach oben, vor EQ und andere Effekte.
+
+**Windows** (VST3): `Theremin53-win64.zip` / **Mac** (VST3, Audio Unit): `Theremin53-mac.zip`
+
+The Mac version is tested automatically on Intel and Apple Silicon, but not yet by us in a DAW on a Mac.
+Die Mac-Version wird automatisch auf Intel und Apple Silicon geprüft, von uns aber noch nicht in einer DAW auf dem Mac.
+
 ## 1.0.1
 
 Smaller Windows package without developer files; the sound is unchanged. / Kleineres Windows-Paket ohne Entwicklerdateien, der Klang ist unverändert.

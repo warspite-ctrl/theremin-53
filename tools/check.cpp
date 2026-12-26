@@ -1,13 +1,20 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Copyright (C) 2026 Vintage63 and contributors
 // Automatic checks of the sound engine, run by every build on GitHub. Ends with an error code if anything is wrong.
-#include "ThereminDSP.hpp"
-#include "Presets.hpp"
+#include <algorithm>
+#include <array>
+#include <atomic>
 #include <cmath>
 #include <cstdio>
+#include <cstring>
+#include <limits>
 #include <memory>
 #include <random>
 #include <vector>
+#define private public // the checks damage the inside of the engine on purpose
+#include "ThereminDSP.hpp"
+#undef private
+#include "Presets.hpp"
 using namespace t53;
 static int failed = 0;
 static void expect(bool ok, const char* what, double value) { std::printf("%s  %s (%.4f)\n", ok ? "ok  " : "FAIL", what, value); if (!ok) ++failed; }
@@ -47,5 +54,11 @@ int main() {
         for (uint32_t k = 2; k < kParamInCount; ++k) { if (k == kOutput) continue; const float c = u(rnd), x = c < .3f ? 0 : c > .7f ? 1 : u(rnd); g.e->set(k, kInfo[k].min + x * (kInfo[k].max - kInfo[k].min)); }
         g.e->prepare(g.fs); g.note(40, 127); g.run(.5); high = std::max(high, g.peak); g.note(40, 0); g.note(95, 20); g.run(.5); high = std::max(high, g.peak); g.note(95, 0); g.e->set(kVolume, 1); g.run(.5); high = std::max(high, g.peak); fine &= g.finite; }
     expect(fine, "extreme settings stay stable", 40); expect(high <= 1.5f, "and within limits, highest peak", high);
+    int lost = 0; // a broken value inside the engine must neither come out nor stay
+    for (int c = 0; c < 14; ++c) { Rig g; g.preset(0); g.e->prepare(g.fs); g.e->set(kVolume, .8f); g.run(1); Engine& e = *g.e;
+        float* const at[] = { &e.s[kCutoff], &e.s[kRevSize], &e.echo.ph, &e.echo.cur, &e.hall.ph[3], &e.note, &e.vN, &e.env, &e.trem, &e.wanS, &e.jitS, &e.drv.y1, &e.nz.ic1, &e.droneLfo };
+        *at[c] = std::numeric_limits<float>::quiet_NaN(); g.run(1.5); g.run(.5); if (!g.finite || g.peak < .05f) ++lost; }
+    { Rig g; g.preset(0); g.e->prepare(g.fs); g.e->set(kCutoff, std::numeric_limits<float>::quiet_NaN()); g.e->set(kVolume, .8f); g.run(1); if (!g.finite || g.peak < .05f) ++lost; }
+    expect(lost == 0, "recovers from broken values, cases lost", lost);
     std::printf(failed ? "%d checks failed\n" : "all checks passed\n", failed); return failed ? 1 : 0;
 }

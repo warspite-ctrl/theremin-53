@@ -13,7 +13,7 @@
 namespace t53 {
 
 constexpr float kPi = 3.14159265358979f, kTau = 6.28318530717959f;
-inline float clampf(float x, float a, float b) { return x < a ? a : (x > b ? b : x); }
+inline float clampf(float x, float a, float b) { return x > a ? (x < b ? x : b) : a; } // a broken value (NaN) becomes a
 inline float lerp(float a, float b, float t) { return a + (b - a) * t; }
 inline float noteHz(float n) { return 440.f * std::exp2((n - 69.f) / 12.f); }
 
@@ -152,9 +152,11 @@ public:
     }
     void setup() { slew = 1.f - std::exp(-1.f / (0.12f * fs)); poleCoefL = poleCoef(3600.f, fs); poleCoefH = poleCoef(140.f, fs); }
     void snap(float t) { cur = t; }
+    void restart() { ph = 0; }
 private:
     float get(int c, float d) const {
         float p = w - clampf(d, 2.f, n - 4.f); if (p < 0) p += n;
+        if (!(p >= 0 && p < n)) p = 0; // never read outside the buffer
         const int i = static_cast<int>(p); const float f = p - i; const int j = i + 1 >= n ? 0 : i + 1;
         return buf[c][i] + f * (buf[c][j] - buf[c][i]);
     }
@@ -174,6 +176,7 @@ public:
         pre.assign(static_cast<size_t>(0.024f * sr) + 1, 0.f); pi = 0;
     }
     void clear() { for (auto& v : a) std::fill(v.begin(), v.end(), 0.f); for (auto& v : d) std::fill(v.begin(), v.end(), 0.f); std::fill(pre.begin(), pre.end(), 0.f); for (auto& f : damp) f.z = 0; lc.z = 0; }
+    void restart() { for (int i = 0; i < 8; ++i) ph[i] = i / 8.f; }
     void set(float rt60, float tone) {
         for (int i = 0; i < 8; ++i) g[i] = std::pow(10.f, -3.f * (len[i] / fs) / rt60);
         c = poleCoef(900.f * std::exp2(tone * 3.6f), fs); ci = poleCoef(110.f, fs);
@@ -187,6 +190,7 @@ public:
             ph[i] += (0.11f + 0.037f * i) / fs; if (ph[i] >= 1) ph[i] -= 1;
             const float tri = 4.f * std::fabs(ph[i] - 0.5f) - 1.f;
             float p = di[i] - (len[i] + tri * 0.00022f * fs); const float n = static_cast<float>(d[i].size()); if (p < 0) p += n;
+            if (!(p >= 0 && p < n)) p = 0;
             const int k = static_cast<int>(p); const int k2 = k + 1 >= static_cast<int>(n) ? 0 : k + 1; const float f = p - k;
             o[i] = damp[i].lp(d[i][k] + f * (d[i][k2] - d[i][k]), c) * g[i]; sum += o[i];
         }
@@ -207,6 +211,7 @@ public:
     Engine() { for (uint32_t i = 0; i < kParamInCount; ++i) p[i] = kInfo[i].def; }
 
     void prepare(double sr) {
+        if (!(sr >= 8000 && sr <= 768000)) return; // not a usable sample rate
         fs = static_cast<float>(sr);
         bank.build(fs); echo.prepare(fs); echo.setup(); hall.prepare(fs);
         reset();
@@ -218,7 +223,15 @@ public:
         lpf[0].clear(); lpf[1].clear(); drv.clear(); echo.clear(); hall.clear(); echo.snap(delaySamples());
         post.z = 0; tick = 0; fromMidi = false; handSeen = p[kPitch];
     }
-    void set(uint32_t i, float v) { if (i < kParamInCount) p[i] = clampf(v, kInfo[i].min, kInfo[i].max); }
+    // forget everything that could still hold a broken value, then start afresh
+    void recover() {
+        for (float& x : s) x = 0;
+        ampT = aC = rC = inc = beatInc = jit = jitS = jitT = wan = wanS = wanT = slip = flut = crk = hum = droneLfo = lvl = peak = vN = hzNow = 0;
+        trem = tremT = gain = makeup = postC = fMix = fComp = dOn = rOn = outG = 1;
+        for (int i = 0; i < 3; ++i) dPh[i] = dInc[i] = 0;
+        nz.clear(); dLp.clear(); echo.restart(); hall.restart(); reset();
+    }
+    void set(uint32_t i, float v) { if (i < kParamInCount && std::isfinite(v)) p[i] = clampf(v, kInfo[i].min, kInfo[i].max); }
     float get(uint32_t i) const { return p[i]; }
     void tempo(double bpm) { if (bpm > 20 && bpm < 999) beatSec = static_cast<float>(60.0 / bpm); }
 
@@ -243,6 +256,8 @@ public:
         for (uint32_t i = 0; i < n; ++i) {
             if (--tick <= 0) { control(); tick = kBlock; }
             sample(L[i], R[i]);
+            // last line of defence: never pass a broken value on, start afresh instead
+            if (!std::isfinite(L[i]) || !std::isfinite(R[i])) { L[i] = R[i] = 0; recover(); }
         }
     }
 
@@ -282,7 +297,7 @@ private:
         return lerp(x, best, amt);
     }
     void smooth(float c, bool all = false) {
-        for (uint32_t i = 0; i < kParamInCount; ++i) s[i] += ((all ? 1.f : c)) * (p[i] - s[i]);
+        for (uint32_t i = 0; i < kParamInCount; ++i) { s[i] += ((all ? 1.f : c)) * (p[i] - s[i]); if (!std::isfinite(s[i])) s[i] = p[i]; }
     }
 
     void control() {

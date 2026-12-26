@@ -6,6 +6,7 @@ set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(DPF_DIR "${CMAKE_CURRENT_SOURCE_DIR}/dpf" CACHE PATH "DISTRHO Plugin Framework")
 add_compile_options("-fmacro-prefix-map=${CMAKE_CURRENT_SOURCE_DIR}/=" "-fmacro-prefix-map=${DPF_DIR}/=dpf/")
 include(cmake/PatchDpf.cmake)
+include(cmake/PatchDpfAU.cmake)
 # the web view of DPF is not used here and does not compile with the zig toolchain
 if(WIN32 AND CMAKE_CROSSCOMPILING)
     file(WRITE "${DPF_DIR}/dgl/src/WebViewWin32.cpp" [[

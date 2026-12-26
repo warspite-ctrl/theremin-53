@@ -110,6 +110,7 @@ jobs:
     name: mac-test (${{ matrix.name }})
     runs-on: ${{ matrix.os }}
     steps:
+      - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4
         with:
           name: Theremin53-mac
@@ -125,6 +126,10 @@ jobs:
           killall -9 AudioComponentRegistrar || true
           sleep 3
           auval -strict -v aumu Tm53 Vt63
+      - name: Run it the way Ardour and Mixbus do
+        run: |
+          clang++ -std=c++17 -O1 tools/au_host_test.cpp -framework AudioToolbox -framework CoreFoundation -o au_host_test
+          ./au_host_test aumu Tm53 Vt63
       - name: pluginval (VST3 and Audio Unit)
         run: |
           curl -sSfL -o pluginval.zip https://github.com/Tracktion/pluginval/releases/latest/download/pluginval_macOS.zip

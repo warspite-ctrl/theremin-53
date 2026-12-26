@@ -1,4 +1,4 @@
-﻿Theremin 53  -  Version 1.0.1
+﻿Theremin 53  -  Version 1.0.2
 A theremin as a software instrument for Windows (VST3) and macOS (VST3, AU)
 ==================================================
 (Deutsche Anleitung: LIESMICH.txt)
@@ -44,6 +44,10 @@ by hand on a Mac yet. Feedback is welcome: https://github.com/warspite-ctrl/ther
 
 PLAYING
 -------
+Place in the channel
+    Theremin 53 is an instrument. Put it at the very top of the channel, before EQ, compressor, gate and
+    other effects. The sound is made in the plugin, so whatever sits above it cannot process it.
+
 With MIDI notes
     Put the plugin on a MIDI track as an instrument and play. Only one note sounds at a time.
     When two notes overlap, the tone slides from one to the other; "Glide" sets how long that takes.
