@@ -1,4 +1,4 @@
-﻿Theremin 53  -  Version 1.0.0
+﻿Theremin 53  -  Version 1.0.1
 A theremin as a software instrument for Windows (VST3) and macOS (VST3, AU)
 ==================================================
 (Deutsche Anleitung: LIESMICH.txt)
