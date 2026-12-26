@@ -40,6 +40,7 @@ jobs:
         run: |
           D="dist/Theremin 53"; mkdir -p "$D"
           cp -R build/bin/Theremin53.vst3 "$D/"
+          find "$D" \( -name "*.pdb" -o -name "*.lib" \) -delete # only useful to developers
           cp docs/LIESMICH.txt docs/README.txt docs/THIRD-PARTY-LICENSES.txt docs/screenshot.png "$D/"
           cp LICENSE "$D/LICENSE.txt"
           cd dist && zip -qr Theremin53-win64.zip "Theremin 53" && unzip -l Theremin53-win64.zip
