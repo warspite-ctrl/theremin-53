@@ -29,4 +29,4 @@
 // raise this for every new release: the build on GitHub publishes a release when it sees a new number
 #define T53_VERSION_MAJOR 1
 #define T53_VERSION_MINOR 1
-#define T53_VERSION_PATCH 1
+#define T53_VERSION_PATCH 2

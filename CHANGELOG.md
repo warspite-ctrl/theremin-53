@@ -1,5 +1,17 @@
 # Changes / Änderungen
 
+## 1.1.2
+
+- Windows, Kontrol S-Series MK3: the 4D encoder works on Theremin 53 only while Theremin 53 is on the display. Before, moving it while another plugin was shown changed the sound of Theremin 53 and brought it back to the display. The encoder is now released for the other plugin.
+- The sound is unchanged.
+
+---
+
+- Windows, Kontrol S-Series MK3: Der 4D-Encoder wirkt nur noch auf Theremin 53, solange es auf dem Display zu sehen ist. Bisher änderte er auch dann dessen Klang und holte es zurück aufs Display, wenn gerade ein anderes Plugin gezeigt wurde. Jetzt wird er für das andere Plugin freigegeben.
+- Der Klang ist unverändert.
+
+**Windows** (VST3): `Theremin53-win64.zip` / **Mac** (VST3, Audio Unit): `Theremin53-mac.zip`
+
 ## 1.1.1
 
 - Windows, Kontrol S-Series MK3: if another program has switched the 4D encoder away from Theremin 53, it comes back by itself as soon as it is moved.

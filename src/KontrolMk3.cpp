@@ -97,7 +97,7 @@ public:
     }
 private:
     ClientPtr cl; const std::atomic<bool>& halt; Service o; std::unique_ptr<DawPort> daw; std::vector<Sound> sounds;
-    float vals[kCount] {}, acc[kCount]; Millis touched[kCount]; bool held[kCount]; std::string title, image; Look drawn; Millis stale = 0, dawTried = -100000, navTime = 0, focused = 0, greeted = -100000, listed = 0, usedSeen = 0; int navFrom = 0;
+    float vals[kCount] {}, acc[kCount]; Millis touched[kCount]; bool held[kCount]; std::string title, image; Look drawn; Millis stale = 0, dawTried = -100000, navTime = 0, focused = 0, greeted = -100000, listed = 0, usedSeen = 0, away = 0; int navFrom = 0;
     int keyShown = -1, scaleShown = -1, soundShown = -1; float outShown = 1000; int section = 0, position = 0; bool active = true;
 
     void loadSounds() {
@@ -207,11 +207,16 @@ private:
         const std::string& k = o.name(m.a[1]); const Val& a = m.a[2];
         if (k == "device_disconnected") { for (const Val& d : a.a) { const Val* q = o.field(d, "serialnumber"); if (q && q->s == o.serial) throw Lost("the keyboard was switched off"); } return; }
         if (k == "active_instance_client_changed") { // greeting the DAW port hands the display to the generic page once; it is taken back only then
-            active = a.k == Val::Arr && a.a.size() > 1 && a.a[1].s == o.id; if (!active && a.a.size() > 1 && a.a[1].k == Val::Nil && now() - greeted < 5000) { focused = now(); o.focus(); } return; }
+            active = a.k == Val::Arr && a.a.size() > 1 && a.a[1].s == o.id;
+            if (active) away = 0; else if (!away && a.k == Val::Arr && a.a.size() > 1 && a.a[1].k == Val::Str) away = now(); // another plugin is shown
+            if (!active && a.a.size() > 1 && a.a[1].k == Val::Nil && now() - greeted < 5000) { focused = now(); o.focus(); } return; }
         walk(a);
     }
     void joystick() {
-        const Millis t = now(); if (!daw) { if (t - dawTried < 10000) return; const bool first = dawTried < 0; dawTried = t; try { daw.reset(new DawPort); greeted = t; } catch (const Lost& e) { if (first) note(e.what()); return; } }
+        const Millis t = now();
+        // the encoder belongs to the plugin on the display: while that is another one it is released and not listened to
+        if (away) { if (daw && t - away > 300) { daw.reset(); dawTried = -100000; note("encoder released"); } else if (daw) daw->take(); return; }
+        if (!daw) { if (t - dawTried < 10000) return; const bool first = dawTried < 0; dawTried = t; try { daw.reset(new DawPort); greeted = t; } catch (const Lost& e) { if (first) note(e.what()); return; } }
         for (const auto& e : daw->take()) {
             // on other channels the encoder speaks for a control surface: another program has ended the greeting, so greet again
             if (e[0] != 0xBF) { if (t - greeted > 1000) { greeted = t; daw->greet(); note("encoder lost, greeting again"); } continue; }
