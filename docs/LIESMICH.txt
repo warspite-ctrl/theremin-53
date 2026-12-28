@@ -1,4 +1,4 @@
-﻿Theremin 53  -  Version 1.0.2
+﻿Theremin 53  -  Version 1.1.0
 Theremin als Software-Instrument für Windows (VST3) und Mac (VST3, AU)
 ==================================================
 (English manual: README.txt)
@@ -142,6 +142,44 @@ REVERB (mit Schalter)
     Mix        Anteil des Halls
 
 Alle Regler und Schalter lassen sich in der DAW automatisieren.
+
+
+KONTROL S-SERIES MK3 (NUR WINDOWS)
+----------------------------------
+Ist ein Native Instruments Kontrol S49, S61 oder S88 MK3 angeschlossen, erscheint Theremin 53 von
+selbst auf dem Display, sobald es in der DAW geladen ist. Das Plugin-Fenster muss dafür nicht
+offen sein. Gebraucht wird die Software, die Native Instruments zum Keyboard mitliefert.
+
+    Regler         Fünf Seiten mit den Reglern des Plugins. Der erste wählt das Preset
+    4D-Encoder     Links/rechts: voriges/nächstes Preset. Hoch/runter: Low note eine Oktave
+                   höher/tiefer. Drehen: Output. Drücken: Preset wieder wie gespeichert
+    Tastenlicht    Grundton rot, übrige Töne der eingestellten Tonleiter grün
+
+Mehrere Theremin 53: Das Keyboard gehört dem, in dessen Fenster zuletzt geklickt wurde. Bei
+stehender Wiedergabe wechselt es auch zu dem, das gerade gespielt wird. Sind mehrere DAWs offen,
+behält es die erste, bis dort kein Theremin 53 mehr geladen ist.
+
+Automation aufnehmen: Reglerbewegungen am Keyboard gelten in der DAW wie Bewegungen mit der Maus.
+REAPER nimmt sie nur auf, wenn das Plugin-Fenster offen ist.
+
+Der 4D-Encoder reagiert nicht: Dann benutzt die DAW den zweiten MIDI-Anschluss des Keyboards
+selbst, zum Beispiel für eine Bedienoberfläche "Kontrol". Diese dort ausschalten.
+
+Kein Ton beim Spielen: In der DAW als MIDI-Eingang der Spur "KONTROL S49 MK3" wählen (bei S61 und
+S88 entsprechend), nicht "MIDIIN2" oder "MIDIIN3". Samplitude stellt neue Spuren manchmal auf
+"MIDIIN3".
+
+Abschalten: Im Ordner  %APPDATA%\Vintage63\Theremin 53  eine leere Datei "no-keyboard.txt"
+anlegen. Bei Problemen dort eine leere Datei "keyboard.log" anlegen, dann schreibt das Plugin
+hinein, was es mit dem Keyboard macht.
+
+Die Steuerung steckt im Plugin selbst und ist nicht auf bestimmte DAWs beschränkt. Sie ist für jede
+DAW unter Windows gedacht, die VST3-Instrumente lädt. Ausprobiert ist sie bisher mit einem S49 MK3,
+und zwar in REAPER, Ableton Live und Samplitude. Rückmeldungen zu anderen sind willkommen.
+
+Die Verbindung zum Display ist von Native Instruments nicht offiziell beschrieben, ein Update von
+dort kann sie stören. Der Klang ist davon nie betroffen.
+Theremin 53 gehört nicht zu Native Instruments.
 
 
 PRESETS

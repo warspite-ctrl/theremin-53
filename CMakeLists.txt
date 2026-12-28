@@ -32,12 +32,17 @@ elseif(WIN32)
 else()
     set(T vst3 jack)
 endif()
+# display and knobs of a Kontrol S-Series MK3
+if(WIN32)
+    set(KONTROL src/KontrolMk3.cpp src/KontrolPicture.cpp)
+endif()
 dpf_add_plugin(Theremin53 TARGETS ${T} UI_TYPE opengl
-    FILES_DSP src/Theremin53Plugin.cpp FILES_UI src/Theremin53UI.cpp src/SystemLanguage.cpp)
+    FILES_DSP src/Theremin53Plugin.cpp ${KONTROL} FILES_UI src/Theremin53UI.cpp src/SystemLanguage.cpp)
 target_include_directories(Theremin53 PUBLIC src)
 target_compile_options(Theremin53 PUBLIC -O3 -ffast-math -fno-finite-math-only)
 if(WIN32)
     target_link_options(Theremin53-vst3 PRIVATE -static)
+    target_link_libraries(Theremin53-vst3 PRIVATE ws2_32 winmm)
 endif()
 # offline tools: check the sound engine, render sounds to WAV files
 if(NOT CMAKE_CROSSCOMPILING)

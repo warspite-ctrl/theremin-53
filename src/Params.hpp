@@ -28,6 +28,9 @@ enum T53Param : uint32_t {
     kParamCount
 };
 
+// added to a parameter number in requestParameterValueChange: start and end of a movement (cmake/PatchDpf.cmake)
+static constexpr uint32_t kT53EditBegin = 1u << 30, kT53EditEnd = 1u << 29;
+
 enum T53Unit : uint8_t { uPercent, uNote, uOct, uMs, uHz, uCents, uCutoff, uDb, uKey, uScale, uSec, uSwitch };
 
 struct T53Info {

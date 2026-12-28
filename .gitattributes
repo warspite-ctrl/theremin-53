@@ -4,5 +4,6 @@ cmake/zig/* text eol=lf
 docs/*.txt text eol=crlf
 src/UiAssets.hpp linguist-generated
 src/UiLayout.hpp linguist-generated
+src/KontrolAssets.hpp linguist-generated
 *.png binary
 *.ttf binary

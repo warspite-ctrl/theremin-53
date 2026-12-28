@@ -59,10 +59,10 @@ ACTION OF CONTRACT, NEGLIGENCE OR OTHER TORTIOUS ACTION, ARISING OUT OF
 OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
 
 ==============================================================================
-stb_image by Sean Barrett - public domain
+stb_image, stb_image_write and stb_truetype by Sean Barrett - public domain
 ==============================================================================
 
-stb_image is in the public domain (see http://nothings.org/stb). Where public-domain dedication is not recognised, it is available under the MIT licence.
+They are in the public domain (see http://nothings.org/stb). Where public-domain dedication is not recognised, they are available under the MIT licence.
 
 ==============================================================================
 Jost font (embedded, used for the lettering) - SIL Open Font License 1.1

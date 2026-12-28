@@ -32,6 +32,7 @@ is not notarised by Apple; the manual explains the one extra step. [Feedback](..
 - Snap pulls the pitch into a scale, including the double harmonic "Misirlou" scale
 - Tube drive, singing voice body, sub octave, filter, tempo-synced delay, reverb
 - A laboratory section: noise, drift, a second transmitter, drone
+- On Windows it shows up on the display of a Native Instruments Kontrol S-Series MK3 keyboard, with knobs, 4D encoder and key lights
 - Save your own sounds; hints in English and German; resizable window
 
 ![The preset list](docs/screenshot-presets.png)
@@ -81,7 +82,8 @@ section to `CHANGELOG.md`. After the push, the build publishes a new release if 
 | `src/Theremin53Plugin.*` | connection to the DAW |
 | `src/Theremin53UI.cpp` | the window (NanoVG drawing, mouse and keyboard) |
 | `src/UserPresets.hpp`, `src/Tips.hpp` | own sounds, mouse-over hints in English and German |
-| `src/UiAssets.hpp`, `src/UiLayout.hpp` | **generated** artwork and positions, do not edit by hand |
+| `src/Kontrol*` | display, knobs and lights of a Kontrol S-Series MK3 (Windows) |
+| `src/UiAssets.hpp`, `src/UiLayout.hpp`, `src/KontrolAssets.hpp` | **generated** artwork and positions, do not edit by hand |
 | `design/`, `render/` | Blender scene as Python scripts, fonts, and the rendered pictures |
 | `cmake/` | small patches to DPF, and the zig toolchain |
 | `tools/` | engine checks, offline renderer, version number |

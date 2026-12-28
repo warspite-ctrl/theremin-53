@@ -32,6 +32,7 @@ public:
         german = t53SystemIsGerman(); if (const char* l = std::getenv("T53_LANG")) german = l[0] == 'd';
         user = t53user::loadAll();
         if (const char* o = std::getenv("T53_OPEN")) { popup = o[0] == 'p' ? pPreset : o[0] == 's' ? pSave : o[0] == 'k' ? pScale : pNone; if (o[0] == 't') { tipId = std::atoi(o + 1); tipOn = true; } }
+        if (auto* p = plugin()) { remoteSeen = p->remoteLoads(); p->used(); }
         double s = getScaleFactor(); if (const char* z = std::getenv("T53_SIZE")) s = std::atof(z); if (s < 0.5 || s > 4) s = 1; 
         setGeometryConstraints(uint(660), uint(432), true); if (s != 1) setSize(uint(DISTRHO_UI_DEFAULT_WIDTH * s), uint(DISTRHO_UI_DEFAULT_HEIGHT * s));
     }
@@ -41,6 +42,7 @@ protected:
     void stateChanged(const char* k, const char* x) override { if (!std::strcmp(k, "preset") && x) { presetName = x; repaint(); } }
 
     void uiIdle() override {
+        if (auto* p = plugin()) if (remoteSeen != p->remoteLoads()) { remoteSeen = p->remoteLoads(); presetName = p->soundName(); repaint(); } // chosen on a Kontrol keyboard
         const auto now = Clock::now(); const float dt = t53::clampf(std::chrono::duration<float>(now - last).count(), 0.001f, 0.1f); last = now;
         glow += (t53::clampf(level * 3.6f, 0, 1) - glow) * (1 - std::exp(-dt / (level * 3.6f > glow ? 0.05f : 0.35f)));
         for (auto& p : trail) p.age += dt;
@@ -122,7 +124,7 @@ protected:
         const float cx = kScopeX, cy = kScopeY, r = kScopeR - 3; 
         beginPath(); ellipse(cx, cy, r, r); fillPaint(radialGradient(cx, cy, r * .1f, r, Color(40, 92, 62, .22f + .22f * glow), Color(8, 22, 14, .10f))); fill();
         for (int i = -4; i <= 4; ++i) { const float d = i * r / 5, l = std::sqrt(r * r - d * d) - 3; beginPath(); moveTo(cx + d, cy - l); lineTo(cx + d, cy + l); moveTo(cx - l, cy + d); lineTo(cx + l, cy + d); strokeColor(Color(150, 200, 165, i ? .10f : .24f)); strokeWidth(.8f); stroke(); }
-        constexpr int N = 200; float y[N + 1] {}; auto* pl = static_cast<Theremin53Plugin*>(getPluginInstancePointer());
+        constexpr int N = 200; float y[N + 1] {}; auto* pl = plugin();
         if (pl && on) {
             constexpr int S = t53::Engine::kScope; const uint32_t p = pl->eng.scopePos.load(std::memory_order_acquire); std::vector<float> b(S - 64);
             const int M = int(b.size()); for (int i = 0; i < M; ++i) b[i] = pl->eng.scope[(p - M + i) & (S - 1)].load(std::memory_order_relaxed);
@@ -229,6 +231,7 @@ protected:
 
     // ---------------------------------------------------------------- input
     static constexpr int kHandDrag = 2000;
+    Theremin53Plugin* plugin() { return static_cast<Theremin53Plugin*>(getPluginInstancePointer()); }
     void local(const DGL_NAMESPACE::Point<double>& p) { mx = float((p.getX() - ox) / sc); my = float((p.getY() - oy) / sc); }
     void put(uint32_t i, float x) { v[i] = x; setParameterValue(i, x); repaint(); }
     void click(uint32_t i, float x) { editParameter(i, true); put(i, x); editParameter(i, false); }
@@ -246,7 +249,7 @@ protected:
             if (drag == kHandDrag) { if (!(e.mod & kModifierShift)) put(kVolume, 0); editParameter(kPitch, false); editParameter(kVolume, false); } else if (drag >= 0) editParameter(uint32_t(drag), false);
             drag = -1; repaint(); return true;
         }
-        tipOn = false; tipId = -1;
+        tipOn = false; tipId = -1; if (auto* p = plugin()) p->used();
         if (popup != pNone) {
             const int h = popup == pSave ? -1 : popHit(mx, my); const Popup was = popup; if (was == pSave && popRect().has(mx, my)) return true; popup = pNone;
             if (h >= 0) { if (was == pPreset) pickPreset(h >= 100 ? int(kNumPresets) + h - 100 : h); else click(was == pKey ? kKey : kScale, float(h)); } repaint(); return true;
@@ -289,7 +292,7 @@ protected:
 private:
     float v[kParamInCount]; float note = 60, level = 0, glow = 0, gainS = 1; bool on = false, wasOn = false, german = false, tipOn = false;
     FontId font = -1, bold = -1; NanoImage case_, hot, knobs, toggles; float sc = 1, ox = 0, oy = 0, mx = -1, my = -1, dragY = 0, dragFrac = 0;
-    int ownTop = 0, drag = -1, hover = -1, lastKnob = -1, tipId = -1; Popup popup = pNone; std::string presetName = kPresets[0].name, saveName; std::deque<Pt> trail;
+    uint32_t remoteSeen = 0; int ownTop = 0, drag = -1, hover = -1, lastKnob = -1, tipId = -1; Popup popup = pNone; std::string presetName = kPresets[0].name, saveName; std::deque<Pt> trail;
     std::vector<t53user::Sound> user; Clock::time_point last = Clock::now(), lastClick, tipSince;
     DISTRHO_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR(Theremin53UI)
 };

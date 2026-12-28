@@ -1,4 +1,4 @@
-﻿Theremin 53  -  Version 1.0.2
+﻿Theremin 53  -  Version 1.1.0
 A theremin as a software instrument for Windows (VST3) and macOS (VST3, AU)
 ==================================================
 (Deutsche Anleitung: LIESMICH.txt)
@@ -121,6 +121,44 @@ REVERB (with switch)
     Mix        Amount of reverb
 
 Every knob and switch can be automated in the DAW.
+
+
+KONTROL S-SERIES MK3 (WINDOWS ONLY)
+-----------------------------------
+With a Native Instruments Kontrol S49, S61 or S88 MK3 connected, Theremin 53 appears on its
+display by itself as soon as it is loaded in the DAW, even while the plugin window is closed. It
+needs the software that Native Instruments supplies with the keyboard.
+
+    Knobs          Five pages with the controls of the plugin. The first knob chooses the preset
+    4D encoder     Left/right: previous/next preset. Up/down: Low note one octave higher/lower.
+                   Turn: Output. Press: back to the preset as it was saved
+    Key lights     Root note red, the other notes of the chosen scale green
+
+Several Theremin 53: the keyboard belongs to the one whose window was clicked last. While the
+transport stands still it also changes to the one being played. With several DAWs open, the first
+one keeps it until no Theremin 53 is loaded there any more.
+
+Recording automation: the DAW treats the knobs like movements of the mouse. REAPER only records
+them while the plugin window is open.
+
+The 4D encoder does not respond: the DAW is using the keyboard's second MIDI port itself, for
+example for a control surface called "Kontrol". Switch that off there.
+
+No sound when you play: choose "KONTROL S49 MK3" as the MIDI input of the track in the DAW (the
+same for S61 and S88), not "MIDIIN2" or "MIDIIN3". Samplitude sometimes sets new tracks to
+"MIDIIN3".
+
+Switching it off: put an empty file "no-keyboard.txt" into the folder
+%APPDATA%\Vintage63\Theremin 53 . If there are problems, put an empty file "keyboard.log" there and
+the plugin writes down what it does with the keyboard.
+
+The control is part of the plugin itself and not limited to certain DAWs. It is meant for every DAW
+on Windows that loads VST3 instruments. So far it has been tried with an S49 MK3 in REAPER, Ableton
+Live and Samplitude. Reports about others are welcome.
+
+The connection to the display is not officially documented by Native Instruments, and an update of
+theirs may disturb it. The sound is never affected.
+Theremin 53 is not connected with Native Instruments.
 
 
 PRESETS

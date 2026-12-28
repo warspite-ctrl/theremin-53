@@ -32,7 +32,27 @@ t53_patch(DistrhoPluginVST3.cpp "\"Ch.%d CC%d\", index / 130 + 1, index % 130" "
 t53_patch(DistrhoPluginVST3.cpp "*id = kVst3InternalParameterMidiCC_start + channel * 130 + cc;
         return V3_TRUE;" "for (int i = 0; i < 6; ++i) if (kT53MidiCC[i] == cc) { *id = kVst3InternalParameterMidiCC_start + i; return V3_TRUE; }
         return V3_FALSE;")
-# 3. the same reverb tail for Audio Units
+# 3. a parameter moved by the plugin itself (Kontrol keyboard) goes to the host the way a hand in the window does; only called
+#    on the main thread. Bit 30 and 29 of the number mark the start and the end of a movement.
+t53_patch(DistrhoPluginVST3.cpp "    bool requestParameterValueChange(const uint32_t index, float)
+    {
+        fParameterValuesChangedDuringProcessing[kVst3InternalParameterBaseCount + index] = true;
+        return true;" "    bool requestParameterValueChange(const uint32_t request, const float value)
+    {
+        const uint32_t index = request & 0xffff;
+        const v3_param_id rindex = kVst3InternalParameterCount + index;
+        DISTRHO_SAFE_ASSERT_RETURN(index < fParameterCount, false);
+        if (request & (1u << 30))
+            return fComponentHandler != nullptr && v3_cpp_obj(fComponentHandler)->begin_edit(fComponentHandler, rindex) == V3_OK;
+        if (request & (1u << 29))
+            return fComponentHandler != nullptr && v3_cpp_obj(fComponentHandler)->end_edit(fComponentHandler, rindex) == V3_OK;
+        fCachedParameterValues[kVst3InternalParameterBaseCount + index] = value;
+        fPlugin.setParameterValue(index, value);
+       #if DISTRHO_PLUGIN_HAS_UI
+        fParameterValueChangesForUI[kVst3InternalParameterBaseCount + index] = true;
+       #endif
+        return fComponentHandler != nullptr && v3_cpp_obj(fComponentHandler)->perform_edit(fComponentHandler, rindex, _getNormalizedParameterValue(index, value)) == V3_OK;")
+# 4. the same reverb tail for Audio Units
 t53_patch(DistrhoPluginAU.cpp
 [[        // unwanted properties
         case kAudioUnitProperty_CPULoad:]]

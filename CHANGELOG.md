@@ -1,5 +1,17 @@
 # Changes / Änderungen
 
+## 1.1.0
+
+- New on Windows: with a Native Instruments Kontrol S-Series MK3 keyboard, Theremin 53 appears on its display and is played with its knobs, 4D encoder and key lights, in any DAW that loads VST3 instruments and without extra software from us. Details are in the manual. Tested with an S49 MK3; NI does not document this connection officially.
+- The sound is unchanged.
+
+---
+
+- Neu unter Windows: Mit einem Native Instruments Kontrol S-Series MK3 erscheint Theremin 53 auf dem Display des Keyboards und lässt sich mit Reglern, 4D-Encoder und Tastenlicht bedienen, in jeder DAW, die VST3-Instrumente lädt, und ohne Zusatzprogramm von uns. Näheres in der Anleitung. Getestet mit einem S49 MK3; NI beschreibt diese Verbindung nicht offiziell.
+- Der Klang ist unverändert.
+
+**Windows** (VST3): `Theremin53-win64.zip` / **Mac** (VST3, Audio Unit): `Theremin53-mac.zip`
+
 ## 1.0.2
 
 - Safer: a broken value inside the plugin can no longer make it read the wrong memory, get loud or stay silent; it recovers at once. The sound of the presets is unchanged.
