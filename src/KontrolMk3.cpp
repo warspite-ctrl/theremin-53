@@ -213,7 +213,9 @@ private:
     void joystick() {
         const Millis t = now(); if (!daw) { if (t - dawTried < 10000) return; const bool first = dawTried < 0; dawTried = t; try { daw.reset(new DawPort); greeted = t; } catch (const Lost& e) { if (first) note(e.what()); return; } }
         for (const auto& e : daw->take()) {
-            if (e[0] != 0xBF) continue; const int n = e[1], v = e[2]; const bool back = v >= 64;
+            // on other channels the encoder speaks for a control surface: another program has ended the greeting, so greet again
+            if (e[0] != 0xBF) { if (t - greeted > 1000) { greeted = t; daw->greet(); note("encoder lost, greeting again"); } continue; }
+            const int n = e[1], v = e[2]; const bool back = v >= 64;
             if (n == 1) { greeted = now(); daw->answer(); note("encoder ready"); }
             else if (n == 0x30 || n == 0x36) step(back ? -1 : 1, 2);
             else if (n == 0x32) { acc[kLowNote] = -1; turn(kLowNote, toKnob(kLowNote, std::min(72.f, std::max(24.f, vals[kLowNote] + (back ? 12.f : -12.f)))), false); }

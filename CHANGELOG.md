@@ -1,5 +1,17 @@
 # Changes / Änderungen
 
+## 1.1.1
+
+- Windows, Kontrol S-Series MK3: if another program has switched the 4D encoder away from Theremin 53, it comes back by itself as soon as it is moved.
+- The sound is unchanged.
+
+---
+
+- Windows, Kontrol S-Series MK3: Hat ein anderes Programm den 4D-Encoder von Theremin 53 abgemeldet, kommt er von selbst zurück, sobald man ihn bewegt.
+- Der Klang ist unverändert.
+
+**Windows** (VST3): `Theremin53-win64.zip` / **Mac** (VST3, Audio Unit): `Theremin53-mac.zip`
+
 ## 1.1.0
 
 - New on Windows: with a Native Instruments Kontrol S-Series MK3 keyboard, Theremin 53 appears on its display and is played with its knobs, 4D encoder and key lights, in any DAW that loads VST3 instruments and without extra software from us. Details are in the manual. Tested with an S49 MK3; NI does not document this connection officially.

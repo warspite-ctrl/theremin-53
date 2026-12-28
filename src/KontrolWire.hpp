@@ -181,10 +181,11 @@ public:
         if (a == UINT(-1) || b == UINT(-1)) throw Lost("DAW port not found");
         if (midiInOpen(&in, a, reinterpret_cast<DWORD_PTR>(&DawPort::incoming), reinterpret_cast<DWORD_PTR>(this), CALLBACK_FUNCTION)) throw Lost("DAW port in use by another program");
         if (midiOutOpen(&out, b, 0, 0, CALLBACK_NULL)) { midiInClose(in); throw Lost("DAW port in use by another program"); }
-        midiInStart(in); cc(1, 4);
+        midiInStart(in); greet();
     }
     ~DawPort() { cc(2, 0); midiInStop(in); midiInReset(in); midiInClose(in); midiOutClose(out); }
     DawPort(const DawPort&) = delete; DawPort& operator=(const DawPort&) = delete;
+    void greet() { cc(1, 4); }
     // what the keyboard wants to know after it has answered the greeting: host and tempo, and that all directions are available
     void answer() { sysex({ 7, 1, 0, 'R', 'E', 'A', 'P', 'E', 'R' }); std::vector<uint8_t> t { 0x19, 0, 0 }; const uint32_t ns = 60000000; for (int i = 0; i < 5; ++i) t.push_back(uint8_t(ns >> (7 * i) & 127)); sysex(t); cc(0x30, 3); cc(0x32, 3); }
     std::vector<std::array<uint8_t, 3>> take() { std::vector<std::array<uint8_t, 3>> r; std::lock_guard<std::mutex> l(m); r.swap(q); return r; }
